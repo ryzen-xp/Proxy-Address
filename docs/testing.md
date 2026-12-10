@@ -30,6 +30,6 @@ Use three distinct synthetic notes and two funded, eligible testnet payout accou
 
 - Caatinga deployed the pool and verifier to Stellar testnet using the admin CLI identity and generated both TypeScript binding packages.
 - Read pool.state and verifier.is_ready on testnet. The pool references the expected verifier; readiness is false while the development key is pending.
-- npm run build:frontend passed TypeScript checking and the production Vite build.
+- npm run app passed TypeScript checking and the production Vite build.
 - A Chromium smoke test loaded the real testnet pool, found no page errors, confirmed deposits were disabled while the verifier was unready, and generated a public invoice without exposing its secret.
 - Freighter approval, signed deposits and claims remain untested while the embedded key is pending.

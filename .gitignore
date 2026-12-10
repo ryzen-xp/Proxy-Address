@@ -12,4 +12,4 @@ circuits/input.json
 .artifacts/
 test_snapshots/
 
-frontend/dist/
+app/dist/

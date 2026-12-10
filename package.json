@@ -14,9 +14,10 @@
     "test:proof": "node scripts/check-proof.mjs",
     "fixture": "node scripts/fixture.mjs",
     "test:witness": "node scripts/check-witness.mjs",
-    "dev": "vite frontend --host 127.0.0.1",
-    "build:frontend": "tsc -p frontend/tsconfig.json && vite build frontend",
-    "bindings": "ctg generate --network testnet"
+    "dev": "vite --config vite.config.ts app --host 127.0.0.1",
+    "bindings": "ctg generate --network testnet",
+    "app": "tsc -p app/tsconfig.json && vite build --config vite.config.ts app",
+    "start": "npm run dev"
   },
   "devDependencies": {
     "@caatinga/cli": "3.14.1",
@@ -25,11 +26,16 @@
     "circomlibjs": "0.1.7",
     "snarkjs": "0.7.6",
     "typescript": "7.0.2",
-    "vite": "8.4.2"
+    "vite": "8.4.2",
+    "@types/react": "^19.2.6",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1"
   },
   "dependencies": {
     "@stellar/freighter-api": "6.0.1",
     "@stellar/stellar-sdk": "17.5.0",
-    "buffer": "6.0.3"
+    "buffer": "6.0.3",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
   }
 }

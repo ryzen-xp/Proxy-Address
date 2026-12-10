@@ -1,0 +1,57 @@
+{
+  "project": "proxy-address-caatinga",
+  "networks": {
+    "testnet": {
+      "contracts": {
+        "verifier": {
+          "contractId": "CDBYGW5I4RH5KB37BBQRVSLBUJCMFLD3BBXWM24LZG2TAGGHSH74PB6G",
+          "wasmHash": "639cc1ade8d6ec38360a8d1d01c4acac7cd873e63ec4d6ceb1fb14945f7200a3",
+          "deployedAt": "2026-12-10T12:32:32.735Z",
+          "sourcePath": "./contracts/verifier",
+          "wasmPath": "./contracts/verifier/target/wasm32v1-none/release/verifier.wasm",
+          "dependencies": [],
+          "resolvedDeployArgs": {
+            "admin": "GCJGOM2HPJGHEAGVFGIFN7SVTGWOZIH27E7JL7Q4D4VVIC4NZ7UK2VRK"
+          },
+          "metadata": {
+            "gitCommit": "5e5e0f9b46eb2644e9ebb9e8285a279d82a20efe",
+            "rustcVersion": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+            "caatingaVersion": "3.14.1",
+            "network": "testnet",
+            "timestamp": "2026-12-10T12:32:32.732Z",
+            "checksum": "639cc1ade8d6ec38360a8d1d01c4acac7cd873e63ec4d6ceb1fb14945f7200a3"
+          }
+        },
+        "pool": {
+          "contractId": "CDW4AL6LANUTDRV2DDAFAG2K63B73Q54JMLGLSUKMTBAS5EMHTMR4Q4U",
+          "wasmHash": "8d91a89733b04704a05592516c4351332a1de8c1405c8a5909f3ce781c8f0e6a",
+          "deployedAt": "2026-12-10T12:32:53.195Z",
+          "sourcePath": "./contracts/pool",
+          "wasmPath": "./contracts/pool/target/wasm32v1-none/release/pool.wasm",
+          "dependencies": [
+            "verifier"
+          ],
+          "resolvedDeployArgs": {
+            "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+            "verifier": "CDBYGW5I4RH5KB37BBQRVSLBUJCMFLD3BBXWM24LZG2TAGGHSH74PB6G"
+          },
+          "metadata": {
+            "gitCommit": "5e5e0f9b46eb2644e9ebb9e8285a279d82a20efe",
+            "rustcVersion": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+            "caatingaVersion": "3.14.1",
+            "network": "testnet",
+            "timestamp": "2026-12-10T12:32:53.192Z",
+            "checksum": "8d91a89733b04704a05592516c4351332a1de8c1405c8a5909f3ce781c8f0e6a"
+          }
+        }
+      },
+      "dependencyGraph": {
+        "pool": [
+          "verifier"
+        ],
+        "verifier": []
+      }
+    }
+  },
+  "version": 2
+}

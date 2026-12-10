@@ -1,0 +1,15 @@
+node_modules/
+target/
+.env
+.env.*
+!.env.example
+.private/
+*.wtns
+*.zkey
+*.ptau
+.caatinga/
+circuits/input.json
+.artifacts/
+test_snapshots/
+
+frontend/dist/

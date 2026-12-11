@@ -24,7 +24,7 @@ fn deposit_is_atomic_and_matches_javascript_root() {
         state.roots.get(0).unwrap(),
         soroban_sdk::bytesn!(
             &env,
-            0x00795b9cb7e2792cde665e188b08f5f4ecd3f00c87618dc7917d87042fca1a4c
+            0x0002787c3fe3a4436cdb5ec9499a0e0111695f2577d3a37632d2211d185f578e
         )
     );
     assert_eq!(token::Client::new(&env, &asset).balance(&pool), 100_000_000);
@@ -40,6 +40,14 @@ fn deposit_is_atomic_and_matches_javascript_root() {
     let other = BytesN::from_array(&env, &raw);
     assert!(client.try_deposit(&poor, &other, &100_000_000).is_err());
     assert_eq!(client.state().leaves.len(), 1);
+
+    for number in 4..=6 {
+        let mut raw = [0u8; 32];
+        raw[31] = number;
+        client.deposit(&payer, &BytesN::from_array(&env, &raw), &1);
+    }
+    assert_eq!(client.state().leaves.len(), CAPACITY);
+    assert!(client.try_deposit(&payer, &other_commitment(&env), &1).is_err());
 }
 
 fn other_commitment(env: &Env) -> BytesN<32> {

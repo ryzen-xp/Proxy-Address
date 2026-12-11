@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "zk:build": "ctg zk build main --embed-vk",
-    "zk:prove": "ctg zk prove main",
+    "zk:prove": "node scripts/prove.mjs",
+    "zk:install-prover": "cargo install --git https://github.com/zemse/snarkrs --rev b32921562704892013406abf6d07bcf39946e492 --package snarkrs --locked --no-default-features --features cpu,witness-wasm --root .tools",
     "build": "ctg build verifier && ctg build pool",
     "deploy": "ctg deploy --network testnet --source ${CAATINGA_SOURCE:-admin}",
     "doctor": "ctg doctor",

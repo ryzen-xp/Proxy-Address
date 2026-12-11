@@ -25,7 +25,7 @@ When the existing ZK build finishes successfully, generate and check a fixture p
 1. Create a payment code and download its private note before reloading the page.
 2. Share the public payment code. The payer pastes it under Send, chooses an XLM amount, reviews it, and approves the deposit in the selected wallet.
 3. Restore the private note in the Claim tab, enter the intended payout address and download the private claim input. The app checks the current pool root and spent set.
-4. Select Generate proof locally. This uses the development server at 127.0.0.1 and the proving artifacts under .artifacts/zk/main. If the key is unavailable, place the downloaded claim input at circuits/input.json, run npm run zk:prove and npm run test:proof, then select .artifacts/zk/main/proof.json and public.json in the app. Keep claim input and the private note secret.
+4. Run npm run zk:install-prover once, then select Generate proof locally. This uses snarkrs on the development server at 127.0.0.1 and the proving artifacts under .artifacts/zk/main. If the key is unavailable, place the downloaded claim input at circuits/input.json after running npm run zk:build, run npm run zk:prove and npm run test:proof, then select .artifacts/zk/main/proof.json and public.json in the app. Keep claim input and the private note secret.
 5. Keep the payout address identical to the one used for proof generation.
 6. Check the proof by simulation, then submit the claim with the selected wallet and wait for confirmation.
 

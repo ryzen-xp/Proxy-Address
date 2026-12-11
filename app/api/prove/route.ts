@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { access } from "node:fs/promises";
+import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import { execFile } from "node:child_process";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const wasm = resolve(".artifacts/zk/main/main_js/main.wasm");
 const zkey = resolve(".artifacts/zk/main/circuit_final.zkey");
+const exec = promisify(execFile);
+const prover = process.env.SNARKRS_BIN || resolve(".tools/bin/snarkrs");
 
 export async function POST(request: NextRequest) {
   const hostname = request.nextUrl.hostname;
@@ -21,10 +27,25 @@ export async function POST(request: NextRequest) {
     const raw = await request.text();
     if (raw.length > 100_000) return NextResponse.json({ error: "Claim input is too large." }, { status: 413 });
     const input = JSON.parse(raw);
-    const { groth16 } = await import("snarkjs");
-    const { proof, publicSignals } = await groth16.fullProve(input, wasm, zkey);
-    return NextResponse.json({ proof, publicSignals });
+    await access(prover);
+    const directory = await mkdtemp(join(tmpdir(), "proxy-address-proof-"));
+    try {
+      const inputPath = join(directory, "input.json");
+      const proofPath = join(directory, "proof.json");
+      const publicPath = join(directory, "public.json");
+      await writeFile(inputPath, JSON.stringify(input), { mode: 0o600 });
+      const started = performance.now();
+      await exec(prover, ["groth16", "fullprove", inputPath, wasm, zkey, proofPath, publicPath, "--backend", "cpu"], {
+        timeout: 300_000,
+        maxBuffer: 1024 * 1024,
+      });
+      const [proof, publicSignals] = await Promise.all([readFile(proofPath, "utf8"), readFile(publicPath, "utf8")]);
+      return NextResponse.json({ proof: JSON.parse(proof), publicSignals: JSON.parse(publicSignals), durationMs: Math.round(performance.now() - started) });
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : String(error) }, { status: 400 });
+    const missingProver = error instanceof Error && "code" in error && error.code === "ENOENT";
+    return NextResponse.json({ error: missingProver ? "snarkrs is missing. Run npm run zk:install-prover first." : error instanceof Error ? error.message : String(error) }, { status: 400 });
   }
 }

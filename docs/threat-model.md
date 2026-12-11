@@ -15,4 +15,4 @@ Ordinary Stellar balances remain observable for known public accounts. Withdrawi
 
 The generated Caatinga verifier currently has an administrator who can upgrade its WASM. The pool trusts that verifier address. An administrator who replaces verification logic can compromise funds. Remove or explicitly govern this upgrade authority before making a trustless claim. The current proving-key ceremony is a local development ceremony and requires trusting its setup. No production security claim is made.
 
-The initial SHA-256 circuit has 754,855 constraints. Ceremony generation, proof latency, instance storage size and on-chain resource use remain release measurements to capture.
+The four-deposit SHA-256 test circuit has 392,467 constraints, down from 754,855 for the 256-deposit version. Ceremony generation, proof latency, instance storage size and on-chain resource use remain release measurements to capture.

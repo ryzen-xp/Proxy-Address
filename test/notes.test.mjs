@@ -34,3 +34,9 @@ test("deposit leaf binds amount", () => {
   assert.notEqual(tools.leaf(commitment, 1n), tools.leaf(commitment, 2n));
   assert.throws(() => tools.leaf(commitment, 0n));
 });
+
+test("test pool has four slots", () => {
+  assert.equal(2 ** DEPTH, 4);
+  assert.doesNotThrow(() => tools.tree([1n, 2n, 3n, 4n]));
+  assert.throws(() => tools.tree([1n, 2n, 3n, 4n, 5n]), /Pool is full/);
+});

@@ -10,6 +10,7 @@ target/
 .caatinga/
 circuits/input.json
 .artifacts/
+.tools/
 test_snapshots/
 
 .next/

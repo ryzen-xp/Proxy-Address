@@ -18,7 +18,7 @@ pub trait Verifier {
     fn verify_proof_embedded(env: Env, proof: Proof, pub_signals: Vec<Bls12381Fr>) -> bool;
 }
 
-const CAPACITY: u32 = 256;
+const CAPACITY: u32 = 4;
 
 #[contracttype]
 #[derive(Clone)]

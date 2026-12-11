@@ -8,7 +8,7 @@ The proposed circuit proves knowledge of a secret behind one funded commitment u
 
 ## Constraints
 
-The implementation uses SHA-256 truncated to its first 31 bytes. H hashes the concatenation of canonical 31-byte big-endian integers. Every hash input is constrained to 248 bits. The prefixes COMMIT, SPEND, AUTH, TREE and LEAF are the integers 1, 2, 3, 4 and 5. The tree has depth 8 and starts with zero leaves. Nodes use H(TREE, left, right). This supplies approximately 124-bit collision resistance and avoids applying BN254 Poseidon parameters to Caatinga's BLS12-381 field.
+The implementation uses SHA-256 truncated to its first 31 bytes. H hashes the concatenation of canonical 31-byte big-endian integers. Every hash input is constrained to 248 bits. The prefixes COMMIT, SPEND, AUTH, TREE and LEAF are the integers 1, 2, 3, 4 and 5. The testnet tree has depth 2, allowing four deposits, and starts with zero leaves. Nodes use H(TREE, left, right). This supplies approximately 124-bit collision resistance and avoids applying BN254 Poseidon parameters to Caatinga's BLS12-381 field.
 
 The pool domain is the truncated SHA-256 of the Soroban XDR tuple (symbol proxy_v2, network ID, pool address, asset address). The destination digest is the truncated SHA-256 of the XDR tuple (symbol dest_v1, destination address). The pool exposes both through its read methods. Use those values to generate a claim. Contract BytesN<32> representations have one leading zero byte followed by the 31-byte value.
 

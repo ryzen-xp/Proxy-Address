@@ -19,7 +19,7 @@
 
 Proxy-Address is a Stellar testnet payment prototype. A recipient creates a one-time payment code containing a public commitment. A sender funds that commitment through a shared Soroban pool. The recipient then generates a zero-knowledge proof to claim one funded deposit without revealing which deposit belongs to them.
 
-The updated pool accepts a payer-chosen positive XLM amount, to seven decimal places, and supports **256 deposits**. The currently deployed testnet pool still has the old fixed-amount interface and must be replaced before this app can send payments. A payment code works through this application's contract flow. It is not a standard Stellar account address.
+The updated test pool accepts a payer-chosen positive XLM amount, to seven decimal places, and supports **4 deposits**. This small capacity makes the testnet proof setup faster; a larger pool requires a new circuit key and deployment. The currently deployed testnet pool still has the old fixed-amount interface and must be replaced before this app can send payments. A payment code works through this application's contract flow. It is not a standard Stellar account address.
 
 ## How it works
 
@@ -72,7 +72,7 @@ The current verifier retains Caatinga's administrator upgrade function, so the p
 | Build and deployment | Caatinga CLI 3.14.1 |
 | Circuit | Circom with Groth16 on BLS12-381 |
 | Hashing | SHA-256 truncated to 248 bits with explicit domain prefixes |
-| Local tools | Node.js scripts and snarkjs |
+| Local tools | Node.js scripts, snarkjs setup, and snarkrs proving |
 
 ## Repository structure
 
@@ -144,13 +144,14 @@ This runs note utility tests and Soroban pool tests. To run only the Node.js tes
 
 ```sh
 npm run fixture
+npm run zk:install-prover
 npm run zk:build
 npm run test:witness
 npm run zk:prove
 npm run test:proof
 ```
 
-`fixture` creates a witness with public synthetic secrets for local testing. `zk:build` compiles the circuit, runs the development ceremony and embeds the verification key into the verifier source. The first run downloads tools and creates large proving artifacts; allow substantial time and disk space for the size-21 ceremony.
+`fixture` creates a witness with public synthetic secrets for local testing. `zk:install-prover` builds a pinned [snarkrs](https://github.com/zemse/snarkrs) revision into the ignored `.tools` directory. It needs Rust and may take several minutes the first time. `zk:build` compiles the BLS12-381 circuit, runs the development ceremony and embeds the verification key into the verifier source. It still uses Caatinga's setup. `zk:prove` and the local Claim page use snarkrs to generate proofs compatible with that key and the existing Soroban verifier. The first setup run creates large proving artifacts. The four-deposit test circuit has 392,467 constraints, down from 754,855, but still requires a substantial Groth16 setup. Proof time depends on the machine and can only be measured after setup completes. Do not deploy until it finishes and the sample proof passes.
 
 Wait for each command to succeed before running the next. `test:witness` checks circuit constraints. `test:proof` checks an actual generated proof and verifies that changing its bound destination causes rejection. A missing key or proof is a failed prerequisite.
 

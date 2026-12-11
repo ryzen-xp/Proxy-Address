@@ -1,7 +1,7 @@
 import { randomBytes, createHash } from "node:crypto";
 
 export const FIELD = 1n << 248n;
-export const DEPTH = 8;
+export const DEPTH = 2;
 
 export function field(value) {
   if (typeof value !== "bigint" && (typeof value !== "string" || !/^(0|[1-9][0-9]*)$/.test(value))) {

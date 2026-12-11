@@ -23,7 +23,7 @@ template Hash(n) {
     out <== value;
 }
 
-// Depth 8 supports 256 variable-amount deposits per pool.
+// Depth 2 supports four deposits in the small testnet pool.
 template Claim(depth) {
     signal input domain;
     signal input root;
@@ -76,4 +76,4 @@ template Claim(depth) {
     root === nodes[depth];
 }
 
-component main {public [domain, root, nullifier, destinationDigest, tag, amount]} = Claim(8);
+component main {public [domain, root, nullifier, destinationDigest, tag, amount]} = Claim(2);

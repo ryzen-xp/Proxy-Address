@@ -12,7 +12,7 @@ For each issue, record the smallest reproducible command, relevant operating sys
 - npm's package named ctg is an unrelated Common Test Generator. The correct install is @caatinga/cli@3.14.1, which exposes the ctg executable.
 - Generated the minimal scaffold using the official CLI. Integrated its verifier and configuration into this repository.
 - The generated verifier and build pipeline use BLS12-381. Replaced the proposed BN254-oriented Poseidon dependency with SHA-256 over explicitly encoded 248-bit values.
-- The circuit compiled into 694,460 constraints. Caatinga selected a size-21 development powers-of-tau ceremony. Setup is expensive and must finish before proof generation.
+- The circuit compiled into 754,855 constraints. Caatinga selected a size-21 development powers-of-tau ceremony. Setup is expensive and must finish before proof generation.
 - Running Circom's generated generate_witness.js directly inside an ESM project failed because it uses CommonJS require. snarkjs wtns calculate successfully generated the witness.
 - The development environment required cache-write permission for Caatinga compiler tools and Cargo dependencies.
 - npm installation reported 20 dependency advisories. Dependency remediation and production review are pending.

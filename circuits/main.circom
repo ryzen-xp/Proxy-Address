@@ -23,13 +23,14 @@ template Hash(n) {
     out <== value;
 }
 
-// Depth 8 supports 256 fixed-denomination deposits per pool.
+// Depth 8 supports 256 variable-amount deposits per pool.
 template Claim(depth) {
     signal input domain;
     signal input root;
     signal input nullifier;
     signal input destinationDigest;
     signal input tag;
+    signal input amount;
     signal input secret;
     signal input siblings[depth];
     signal input directions[depth];
@@ -38,6 +39,11 @@ template Claim(depth) {
     commitment.inputs[0] <== 1;
     commitment.inputs[1] <== domain;
     commitment.inputs[2] <== secret;
+
+    component leaf = Hash(3);
+    leaf.inputs[0] <== 5;
+    leaf.inputs[1] <== commitment.out;
+    leaf.inputs[2] <== amount;
 
     component spend = Hash(3);
     spend.inputs[0] <== 2;
@@ -56,7 +62,7 @@ template Claim(depth) {
     signal left[depth];
     signal right[depth];
     component branches[depth];
-    nodes[0] <== commitment.out;
+    nodes[0] <== leaf.out;
     for (var level = 0; level < depth; level++) {
         directions[level] * (directions[level] - 1) === 0;
         left[level] <== nodes[level] + directions[level] * (siblings[level] - nodes[level]);
@@ -70,4 +76,4 @@ template Claim(depth) {
     root === nodes[depth];
 }
 
-component main {public [domain, root, nullifier, destinationDigest, tag]} = Claim(8);
+component main {public [domain, root, nullifier, destinationDigest, tag, amount]} = Claim(8);

@@ -12,4 +12,6 @@ circuits/input.json
 .artifacts/
 test_snapshots/
 
+.next/
+*.tsbuildinfo
 app/dist/

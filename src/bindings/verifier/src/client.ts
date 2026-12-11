@@ -1,4 +1,4 @@
-import {Groth16Error, VerificationKey, Proof} from './types.js';
+import {Groth16Error, VerificationKey, Proof} from './types';
 import {Result, Spec, AssembledTransaction, Client as ContractClient, ClientOptions as ContractClientOptions, MethodOptions, ExternalExecutableRef} from '@stellar/stellar-sdk/contract';
 import {Address} from '@stellar/stellar-sdk';
 

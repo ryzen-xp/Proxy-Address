@@ -12,29 +12,38 @@ fn deposit_is_atomic_and_matches_javascript_root() {
     let pool = env.register(Pool, (asset.clone(), verifier));
     let client = PoolClient::new(&env, &pool);
     env.mock_all_auths();
-    StellarAssetClient::new(&env, &asset).mint(&payer, &(AMOUNT * 2));
+    StellarAssetClient::new(&env, &asset).mint(&payer, &(200_000_000));
     env.mock_all_auths();
     let commitment = soroban_sdk::bytesn!(
         &env,
         0x00135749446847a702fbe81761a1d7af2ea97c1ea272bd18da4d03def35e526d
     );
-    client.deposit(&payer, &commitment);
+    client.deposit(&payer, &commitment, &100_000_000);
     let state = client.state();
     assert_eq!(
         state.roots.get(0).unwrap(),
         soroban_sdk::bytesn!(
             &env,
-            0x00e7b635e1c349338d2a7ef8f2e2ad9757ee378703a4717c0dbfc819c93316c9
+            0x00795b9cb7e2792cde665e188b08f5f4ecd3f00c87618dc7917d87042fca1a4c
         )
     );
-    assert_eq!(token::Client::new(&env, &asset).balance(&pool), AMOUNT);
-    assert!(client.try_deposit(&payer, &commitment).is_err());
+    assert_eq!(token::Client::new(&env, &asset).balance(&pool), 100_000_000);
+    assert!(client.try_deposit(&payer, &commitment, &100_000_000).is_err());
     assert_eq!(client.state().leaves.len(), 1);
-    assert_eq!(token::Client::new(&env, &asset).balance(&pool), AMOUNT);
+    assert_eq!(client.state().amounts.get(0), Some(100_000_000));
+    assert_eq!(token::Client::new(&env, &asset).balance(&pool), 100_000_000);
+    assert!(client.try_deposit(&payer, &other_commitment(&env), &0).is_err());
+    assert!(client.try_deposit(&payer, &other_commitment(&env), &-1).is_err());
     let poor = Address::generate(&env);
     let mut raw = [0u8; 32];
     raw[31] = 2;
     let other = BytesN::from_array(&env, &raw);
-    assert!(client.try_deposit(&poor, &other).is_err());
+    assert!(client.try_deposit(&poor, &other, &100_000_000).is_err());
     assert_eq!(client.state().leaves.len(), 1);
+}
+
+fn other_commitment(env: &Env) -> BytesN<32> {
+    let mut raw = [0u8; 32];
+    raw[31] = 3;
+    BytesN::from_array(env, &raw)
 }

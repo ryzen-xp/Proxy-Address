@@ -14,27 +14,27 @@
     "test:proof": "node scripts/check-proof.mjs",
     "fixture": "node scripts/fixture.mjs",
     "test:witness": "node scripts/check-witness.mjs",
-    "dev": "vite --config vite.config.ts app --host 127.0.0.1",
+    "dev": "next dev --webpack --hostname 127.0.0.1",
     "bindings": "ctg generate --network testnet",
-    "app": "tsc -p app/tsconfig.json && vite build --config vite.config.ts app",
-    "start": "npm run dev"
+    "app": "next build --webpack",
+    "start": "npm run dev",
+    "preview": "next start --hostname 127.0.0.1"
   },
   "devDependencies": {
     "@caatinga/cli": "3.14.1",
     "@caatinga/core": "3.14.1",
+    "@types/react": "^19.2.6",
+    "@types/react-dom": "^19.2.3",
     "circomlib": "2.0.5",
     "circomlibjs": "0.1.7",
     "snarkjs": "0.7.6",
-    "typescript": "7.0.2",
-    "vite": "8.4.2",
-    "@types/react": "^19.2.6",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.1"
+    "typescript": "7.0.2"
   },
   "dependencies": {
-    "@stellar/freighter-api": "6.0.1",
+    "@creit.tech/stellar-wallets-kit": "^2.8.0",
     "@stellar/stellar-sdk": "17.5.0",
     "buffer": "6.0.3",
+    "next": "^16.5.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6"
   }

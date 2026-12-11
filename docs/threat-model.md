@@ -4,7 +4,7 @@ The privacy claim concerns an observer of the public ledger. Given several plaus
 
 | Observer or failure | Exposure or consequence | Design response and limit |
 | --- | --- | --- |
-| Public ledger observer | Sees payer, pool, fixed amount, deposit times, commitments, claim times, submitter and payout address. A pool with one deposit reveals the link by elimination. | Use one denomination and show multiple deposits in the demo. Timing and later wallet activity can still narrow the set. |
+| Public ledger observer | Sees payer, pool, chosen amount, deposit times, commitments, claim times, submitter and payout address. A pool with one deposit reveals the link by elimination. | Distinctive amounts can directly link a deposit to its claim. Show this limitation in the app and demo. Timing and later wallet activity can still narrow the set. |
 | Sender | Knows the code and whoever received it through the communication channel. | The code includes no main account address. The app cannot hide an off-chain conversation from its participants. |
 | Submitter or RPC provider | May learn IP address, time and public claim data. A main wallet used as submitter reveals that wallet's involvement. | Prove locally. A separate submitter can pay fees, but may still log or censor requests. |
 | Someone copies a proof | Can resubmit the authorized payout. | Bind the destination inside the circuit. Mark the nullifier spent atomically. A copied proof can only pay the same destination once. |
@@ -15,4 +15,4 @@ Ordinary Stellar balances remain observable for known public accounts. Withdrawi
 
 The generated Caatinga verifier currently has an administrator who can upgrade its WASM. The pool trusts that verifier address. An administrator who replaces verification logic can compromise funds. Remove or explicitly govern this upgrade authority before making a trustless claim. The current proving-key ceremony is a local development ceremony and requires trusting its setup. No production security claim is made.
 
-The initial SHA-256 circuit has 694,460 constraints. Ceremony generation, proof latency, instance storage size and on-chain resource use remain release measurements to capture.
+The initial SHA-256 circuit has 754,855 constraints. Ceremony generation, proof latency, instance storage size and on-chain resource use remain release measurements to capture.

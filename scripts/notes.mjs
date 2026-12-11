@@ -28,6 +28,10 @@ export async function noteTools() {
   const commitment = (domain, secret) => hash(1n, domain, secret);
   const nullifier = (domain, secret) => hash(2n, domain, secret);
   const tag = (domain, secret, destination) => hash(3n, domain, secret, destination);
+  const leaf = (commitment, amount) => {
+    if (field(amount) === 0n) throw new Error("Amount must be positive");
+    return hash(5n, commitment, amount);
+  };
 
   function tree(commitments) {
     if (commitments.length > 2 ** DEPTH) throw new Error("Pool is full");
@@ -57,7 +61,7 @@ export async function noteTools() {
       },
     };
   }
-  return { hash, commitment, nullifier, tag, tree };
+  return { hash, commitment, nullifier, tag, leaf, tree };
 }
 
 export function json(value) {

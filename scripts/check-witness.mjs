@@ -14,7 +14,7 @@ function calculate(input, label) {
 try {
   const valid = calculate("circuits/input.json", "valid");
   assert.equal(valid.status, 0, valid.stdout + valid.stderr);
-  for (const key of ["destinationDigest", "nullifier", "root"]) {
+  for (const key of ["destinationDigest", "nullifier", "root", "amount"]) {
     const changed = { ...original, [key]: (BigInt(original[key]) + 1n).toString() };
     const file = join(temporary, key + ".json");
     await writeFile(file, JSON.stringify(changed));
@@ -24,7 +24,7 @@ try {
     assert.equal(result.signal, null, String(result.signal));
     assert.match(result.stdout + result.stderr, /Assert Failed|Assert failed/, "Expected a circuit constraint failure");
   }
-  console.log("Valid witness accepted; destination, nullifier and root alterations rejected.");
+  console.log("Valid witness accepted; destination, nullifier, root and amount alterations rejected.");
 } finally {
   await rm(temporary, { recursive: true, force: true });
 }

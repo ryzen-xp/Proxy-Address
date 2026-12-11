@@ -18,7 +18,6 @@ pub trait Verifier {
     fn verify_proof_embedded(env: Env, proof: Proof, pub_signals: Vec<Bls12381Fr>) -> bool;
 }
 
-const AMOUNT: i128 = 100_000_000;
 const CAPACITY: u32 = 256;
 
 #[contracttype]
@@ -28,6 +27,8 @@ pub struct State {
     pub verifier: Address,
     pub domain: BytesN<32>,
     pub leaves: Vec<BytesN<32>>,
+    pub commitments: Vec<BytesN<32>>,
+    pub amounts: Vec<i128>,
     pub roots: Vec<BytesN<32>>,
     pub spent: Vec<BytesN<32>>,
 }
@@ -48,6 +49,23 @@ fn hash_node(env: &Env, left: &BytesN<32>, right: &BytesN<32>) -> BytesN<32> {
     let mut input = Bytes::from_slice(env, &prefix);
     input.extend_from_slice(&left.to_array()[1..]);
     input.extend_from_slice(&right.to_array()[1..]);
+    truncate(env, &input)
+}
+
+fn amount_bytes(env: &Env, amount: i128) -> BytesN<32> {
+    assert!(amount > 0, "amount must be positive");
+    let mut bytes = [0u8; 32];
+    bytes[16..].copy_from_slice(&(amount as u128).to_be_bytes());
+    BytesN::from_array(env, &bytes)
+}
+
+fn hash_leaf(env: &Env, commitment: &BytesN<32>, amount: i128) -> BytesN<32> {
+    let mut prefix = [0u8; 31];
+    prefix[30] = 5;
+    let amount = amount_bytes(env, amount);
+    let mut input = Bytes::from_slice(env, &prefix);
+    input.extend_from_slice(&commitment.to_array()[1..]);
+    input.extend_from_slice(&amount.to_array()[1..]);
     truncate(env, &input)
 }
 
@@ -97,11 +115,10 @@ impl Pool {
         let domain = truncate(
             &env,
             &(
-                symbol_short!("proxy_v1"),
+                symbol_short!("proxy_v2"),
                 env.ledger().network_id(),
                 env.current_contract_address(),
                 asset.clone(),
-                AMOUNT,
             )
                 .to_xdr(&env),
         );
@@ -112,6 +129,8 @@ impl Pool {
                 verifier,
                 domain,
                 leaves: Vec::new(&env),
+                commitments: Vec::new(&env),
+                amounts: Vec::new(&env),
                 roots: Vec::new(&env),
                 spent: Vec::new(&env),
             },
@@ -126,7 +145,7 @@ impl Pool {
         truncate(&env, &(symbol_short!("dest_v1"), destination).to_xdr(&env))
     }
 
-    pub fn deposit(env: Env, payer: Address, commitment: BytesN<32>) {
+    pub fn deposit(env: Env, payer: Address, commitment: BytesN<32>, amount: i128) {
         payer.require_auth();
         let mut state = load(&env);
         assert!(commitment.get(0).unwrap() == 0, "noncanonical commitment");
@@ -135,21 +154,24 @@ impl Pool {
             "zero commitment"
         );
         assert!(state.leaves.len() < CAPACITY, "pool full");
-        assert!(!state.leaves.contains(&commitment), "duplicate commitment");
+        assert!(!state.commitments.contains(&commitment), "duplicate commitment");
+        let leaf = hash_leaf(&env, &commitment, amount);
         token::Client::new(&env, &state.asset).transfer(
             &payer,
             &env.current_contract_address(),
-            &AMOUNT,
+            &amount,
         );
         let index = state.leaves.len();
-        state.leaves.push_back(commitment.clone());
+        state.leaves.push_back(leaf);
+        state.commitments.push_back(commitment.clone());
+        state.amounts.push_back(amount);
         state.roots.push_back(root(&env, &state.leaves));
         if state.roots.len() > 16 {
             state.roots.pop_front();
         }
         save(&env, &state);
         env.events()
-            .publish((symbol_short!("deposit"),), (index, commitment));
+            .publish((symbol_short!("deposit"),), (index, commitment, amount));
     }
 
     pub fn claim(
@@ -158,9 +180,11 @@ impl Pool {
         nullifier: BytesN<32>,
         destination: Address,
         tag: BytesN<32>,
+        amount: i128,
         proof: Proof,
     ) {
         let mut state = load(&env);
+        let amount_field = amount_bytes(&env, amount);
         assert!(state.roots.contains(&root), "unknown root");
         assert!(!state.spent.contains(&nullifier), "already spent");
         let digest = Self::destination_digest(env.clone(), destination.clone());
@@ -171,6 +195,7 @@ impl Pool {
             scalar(&env, &nullifier),
             scalar(&env, &digest),
             scalar(&env, &tag),
+            scalar(&env, &amount_field),
         ];
         assert!(
             VerifierClient::new(&env, &state.verifier).verify_proof_embedded(&proof, &signals),
@@ -181,10 +206,10 @@ impl Pool {
         token::Client::new(&env, &state.asset).transfer(
             &env.current_contract_address(),
             &destination,
-            &AMOUNT,
+            &amount,
         );
         env.events()
-            .publish((symbol_short!("claim"),), (nullifier, destination));
+            .publish((symbol_short!("claim"),), (nullifier, destination, amount));
     }
 }
 

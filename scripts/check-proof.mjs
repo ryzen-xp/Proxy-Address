@@ -7,7 +7,7 @@ try {
   const [key, proof, signals] = await Promise.all([
     read("verification_key.json"), read("proof.json"), read("public.json"),
   ]);
-  assert.equal(signals.length, 5);
+  assert.equal(signals.length, 6);
   assert.equal(await groth16.verify(key, signals, proof), true, "Baseline proof must verify");
   const altered = [...signals];
   altered[3] = (BigInt(altered[3]) + 1n).toString();

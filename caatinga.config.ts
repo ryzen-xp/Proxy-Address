@@ -29,7 +29,7 @@ export default defineConfig({
 
   },
   frontend: {
-    bindingsOutput: "./app/src/bindings"
+    bindingsOutput: "./src/bindings"
   },
   zk: {
     circuits: {

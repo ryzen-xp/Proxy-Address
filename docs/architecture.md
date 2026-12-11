@@ -8,7 +8,7 @@ The payment code is an app-specific invoice. It carries the network, pool identi
 flowchart LR
     B[Bob's device] -->|Public payment code| A[Alice's wallet and app]
     A -->|Authorize deposit| P[Soroban pool]
-    P <-->|Transfer 10 test XLM| T[Stellar Asset Contract]
+    P <-->|Transfer chosen XLM amount| T[Stellar Asset Contract]
     P -->|Ordered public commitments| I[Ledger reader]
     I -->|Tree path and root| B
     B -->|Proof and public inputs| R[Transaction submitter]
@@ -31,7 +31,7 @@ sequenceDiagram
     participant V as Verifier
     Bob->>Alice: Send code containing commitment
     Alice->>P: Authorize deposit for commitment
-    P->>T: Transfer fixed amount from Alice to pool
+    P->>T: Transfer chosen amount from Alice to pool
     P->>P: Append leaf and record new root
     P-->>Bob: Public deposit history
     Bob->>Bob: Build path and prove claim for destination
@@ -40,7 +40,7 @@ sequenceDiagram
     P->>V: Verify public inputs and proof
     alt Valid proof, accepted root and unused nullifier
         P->>P: Mark nullifier spent
-        P->>T: Transfer fixed amount to destination
+        P->>T: Transfer chosen amount to destination
     else Check fails
         P-->>S: Reject without spending or paying
     end
@@ -50,9 +50,9 @@ sequenceDiagram
 
 | Proposed entry point | Required behavior |
 | --- | --- |
-| Pool initialization | Set the network/pool domain, asset, denomination, tree parameters and verifier once. Bind deployment to the intended verification key. |
-| deposit(payer, commitment) | Require payer authorization. Reject duplicate or invalid commitments and a full tree. Transfer exactly one denomination, append one leaf, persist the root and emit the leaf index and commitment in the same transaction. |
-| claim(root, nullifier, destination, tag, proof) | Rebuild the public inputs using pool configuration and the supplied payout address. Check the root and nullifier. Require a positive verifier result, mark the nullifier spent and pay the bound destination atomically. |
+| Pool initialization | Set the network/pool domain, asset, tree parameters and verifier once. Bind deployment to the intended verification key. |
+| deposit(payer, commitment, amount) | Require payer authorization. Reject duplicate or invalid commitments and a full tree. Transfer the chosen positive amount, append the amount-bound leaf, persist the root and emit the leaf index and commitment in the same transaction. |
+| claim(root, nullifier, destination, tag, amount, proof) | Rebuild the public inputs using pool configuration and the supplied payout address. Check the root and nullifier. Require a positive verifier result, mark the nullifier spent and pay the bound destination atomically. |
 | Verifier | Check the proof against the deployed circuit key and the exact public signal order. A false result or verification error must prevent payout. |
 
 ## State and recovery

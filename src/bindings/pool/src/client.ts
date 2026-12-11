@@ -1,4 +1,4 @@
-import {Proof, State} from './types.js';
+import {Proof, State} from './types';
 import {Spec, AssembledTransaction, Client as ContractClient, ClientOptions as ContractClientOptions, MethodOptions, ExternalExecutableRef} from '@stellar/stellar-sdk/contract';
 import {Address} from '@stellar/stellar-sdk';
 

@@ -4,10 +4,10 @@ Use three distinct synthetic notes and two funded, eligible testnet payout accou
 
 | Case | Action | Expected result |
 | --- | --- | --- |
-| Funded deposit | Deposit one denomination with a fresh commitment | Payer debited, pool credited, exactly one leaf appended |
+| Funded deposit | Deposit a chosen positive amount with a fresh commitment | Payer debited, pool credited, exactly one leaf appended |
 | Failed deposit | Repeat a commitment or use an unfunded payer | No transfer, no new leaf or root |
 | Invalid proof for public inputs | Generate a valid proof for A. Before spending the note, pass the same proof with B's destination digest to the verifier, keeping other signals fixed. | Verifier returns false or explicitly rejects. Passing the same mismatch through the pool cannot pay B or consume the nullifier. |
-| Valid claim | Submit the original proof and public inputs for A | Accepted. A receives exactly one denomination and the nullifier becomes spent. |
+| Valid claim | Submit the original proof and public inputs for A | Accepted. A receives the chosen amount and the nullifier becomes spent. |
 | Replay | Submit the original valid claim again | Pool rejects the spent nullifier. No additional payout. |
 | Unauthorized root | Generate membership under a tree the pool has never accepted | Pool rejects the root even if membership verifies under that tree. |
 | Transfer failure | Exercise a claim where the token payout fails | Whole claim rolls back, including the spent marker. |
@@ -21,8 +21,8 @@ Use three distinct synthetic notes and two funded, eligible testnet payout accou
 
 - Node note tests passed for canonical encodings, secret range, Merkle paths and destination-dependent authorization.
 - The Soroban pool test passed for the shared JavaScript root vector, duplicate rejection and insufficient-funds rollback.
-- snarkjs checked the synthetic witness against all 694,460 compiled constraints successfully.
-- npm run test:witness passed for valid input and rejected altered destination, nullifier and root witnesses.
+- The original fixed-amount circuit passed a 694,460-constraint witness check. The variable-amount circuit compiled with 754,855 constraints; a synthetic witness passed and changing only the amount failed.
+- The original npm run test:witness check rejected altered destination, nullifier and root witnesses. The updated script also checks amount, but has not been run against the new compiled artifact in the repository.
 - Caatinga built the pool WASM successfully.
 - npm run test:proof requires the completed development ceremony and generated proof. It has not yet run successfully. On-chain verifier results are still pending.
 
@@ -30,6 +30,6 @@ Use three distinct synthetic notes and two funded, eligible testnet payout accou
 
 - Caatinga deployed the pool and verifier to Stellar testnet using the admin CLI identity and generated both TypeScript binding packages.
 - Read pool.state and verifier.is_ready on testnet. The pool references the expected verifier; readiness is false while the development key is pending.
-- npm run app passed TypeScript checking and the production Vite build.
-- A Chromium smoke test loaded the real testnet pool, found no page errors, confirmed deposits were disabled while the verifier was unready, and generated a public invoice without exposing its secret.
-- Freighter approval, signed deposits and claims remain untested while the embedded key is pending.
+- npm run app passed TypeScript checking and the production Next.js build.
+- An earlier Chromium smoke test loaded the old pool. The current app now pauses transactions until the new variable-amount pool is deployed; it has not had a browser smoke test against that deployment.
+- Wallet-provider approval, signed deposits and claims remain untested while the embedded key is pending.

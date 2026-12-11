@@ -4,7 +4,7 @@ import { noteTools, DEPTH } from "../scripts/notes.mjs";
 const tools = await noteTools();
 
 test("each populated leaf reconstructs the same root", () => {
-  const leaves = [11n, 12n, 13n].map(secret => tools.commitment(10n, secret));
+  const leaves = [11n, 12n, 13n].map((secret, index) => tools.leaf(tools.commitment(10n, secret), BigInt(index + 1)));
   const tree = tools.tree(leaves);
   for (let index = 0; index < leaves.length; index++) {
     const { siblings, directions } = tree.path(index);
@@ -27,4 +27,10 @@ test("authorization binds destination while spending identifier remains stable",
   assert.equal(tools.nullifier(10n, 11n), nullifier);
   assert.notEqual(tools.nullifier(20n, 11n), nullifier);
   assert.notEqual(tools.commitment(10n, 11n), nullifier);
+});
+
+test("deposit leaf binds amount", () => {
+  const commitment = tools.commitment(10n, 11n);
+  assert.notEqual(tools.leaf(commitment, 1n), tools.leaf(commitment, 2n));
+  assert.throws(() => tools.leaf(commitment, 0n));
 });
